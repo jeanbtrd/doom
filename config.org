@@ -20,3 +20,31 @@ Dove stanno le robe di org.
 #+begin_src emacs-lisp
 (setq org-directory "~/org/")
 #+end_src
+* latex-preview
+#+begin_src emacs-lisp
+(after! org
+  ;; LaTeX preview settings (Emacs 29+/Org 9.7+):
+  ;; - Use `dvisvgm` (SVG previews)
+  ;; - Do NOT auto-render at startup (it can hang if TeX deps are missing)
+  (setq org-startup-with-latex-preview nil)
+  (setq org-latex-preview-default-process 'dvisvgm)
+  ;; Back-compat with older Org functions:
+  (setq org-preview-latex-default-process 'dvisvgm)
+
+  (setq org-preview-latex-image-directory
+        (expand-file-name "org-latex/" (or doom-cache-dir user-emacs-directory)))
+
+  ;; Scale for preview images
+  (setq org-format-latex-options
+        (plist-put org-format-latex-options :scale 1.5))
+
+  ;; If TeX is missing optional packages (common on minimal installs),
+  ;; previews can fail. One common culprit is ulem.sty.
+  (require 'cl-lib)
+  (require 'subr-x)
+  (when (and (executable-find "kpsewhich")
+             (string-empty-p (string-trim (shell-command-to-string "kpsewhich ulem.sty"))))
+    (setq org-latex-default-packages-alist
+          (cl-remove-if (lambda (pkg) (equal (cadr pkg) "ulem"))
+                        org-latex-default-packages-alist))))
+#+end_src
